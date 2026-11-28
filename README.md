@@ -21,6 +21,7 @@ A static site under `web/` hosts browser games that use the same deck.
 - Flashcards: `web/flashcards/` — name each card before the timer runs out (default 3s, adjustable 1–9s via the in-game control or `?time=5`); three fast hits eliminate a card.
 - Assemble: `web/assemble/` — stack palette cards (1–8) onto a build area to match target patterns; Space rotates while dragging; overlapping dots bounce back; then enter the equation.
 - Addends: `web/addends/` — for each target, complete a row for every unique two-card addend pair, then enter the equation.
+- Addend Flashcards: `web/addend-flashcards/` — each unique addend stack (e.g. 5+2 on the 7 card) appears three times with one equation value missing (first addend, second addend, or total); answer 0–9 within the timer (default 3s, 1–9s via the control or `?time=5`); wrong or slow rounds return to the deck.
 - Free Build: `web/free-build/` — like Assemble targets, but build with any number of cards (no two-card limit); then enter the equation; overlapping dots bounce back.
 
 GitHub Pages deploys from `web/` on every push to `main` (see `.github/workflows/pages.yml`).

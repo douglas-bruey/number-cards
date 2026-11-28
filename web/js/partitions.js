@@ -33,6 +33,37 @@ export function pairFormsTarget(a, b, target) {
 }
 
 /**
+ * First concrete stack of two palette cards worth `valueA` and `valueB` that
+ * covers `target` without overlap. Dots keep each card's own colour.
+ * @param {number} valueA
+ * @param {number} valueB
+ * @param {string} target
+ * @returns {Record<string, string> | null}
+ */
+export function findStackDots(valueA, valueB, target) {
+  const goal = cardDots(target);
+  const palette = paletteNames();
+  const cardsA = palette.filter((name) => cardValue(name) === valueA);
+  const cardsB = palette.filter((name) => cardValue(name) === valueB);
+  for (const a of cardsA) {
+    for (const b of cardsB) {
+      for (let ta = 0; ta < 4; ta += 1) {
+        for (let tb = 0; tb < 4; tb += 1) {
+          const merged = tryMergeDots(
+            rotateDots(cardDots(a), ta),
+            rotateDots(cardDots(b), tb),
+          );
+          if (merged && samePattern(merged, goal)) {
+            return merged;
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * Unordered value pairs {lo,hi} with lo <= hi that can form `target`
  * using two palette cards (the same card name may be used twice).
  * @param {string} target
