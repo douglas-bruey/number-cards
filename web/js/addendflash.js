@@ -3,8 +3,9 @@ import { findStackDots, partitionRows } from "./partitions.js";
 
 const DEFAULT_TIME_SEC = 3;
 const MIN_TIME_SEC = 1;
-const MAX_TIME_SEC = 9;
+const MAX_TIME_SEC = 12;
 const TIME_PARAM = "time";
+const TIMER_PARAM = "timer";
 const SLOTS = ["a", "b", "sum"];
 
 /**
@@ -40,6 +41,7 @@ const els = {
   timeLabels: [...document.querySelectorAll("[data-time-label]")],
   timeDecBtns: [...document.querySelectorAll("[data-time-dec]")],
   timeIncBtns: [...document.querySelectorAll("[data-time-inc]")],
+  timerToggles: [...document.querySelectorAll("[data-timer-toggle]")],
 };
 
 /**
@@ -84,6 +86,7 @@ let roundLimitMs = DEFAULT_TIME_SEC * 1000;
 let rafId = null;
 let locked = false;
 let timeLimitSec = DEFAULT_TIME_SEC;
+let timerEnabled = true;
 
 function clampTime(seconds) {
   const n = Number(seconds);
@@ -98,12 +101,22 @@ function readTimeFromUrl() {
   return raw === null ? DEFAULT_TIME_SEC : clampTime(raw);
 }
 
-function writeTimeToUrl(seconds) {
+function readTimerEnabledFromUrl() {
+  const raw = new URLSearchParams(window.location.search).get(TIMER_PARAM);
+  return !(raw === "off" || raw === "0" || raw === "false");
+}
+
+function writeSettingsToUrl() {
   const url = new URL(window.location.href);
-  if (seconds === DEFAULT_TIME_SEC) {
+  if (timeLimitSec === DEFAULT_TIME_SEC) {
     url.searchParams.delete(TIME_PARAM);
   } else {
-    url.searchParams.set(TIME_PARAM, String(seconds));
+    url.searchParams.set(TIME_PARAM, String(timeLimitSec));
+  }
+  if (timerEnabled) {
+    url.searchParams.delete(TIMER_PARAM);
+  } else {
+    url.searchParams.set(TIMER_PARAM, "off");
   }
   window.history.replaceState(null, "", url);
 }
@@ -118,14 +131,36 @@ function setTimeLimit(seconds, { syncUrl = true } = {}) {
     label.textContent = String(timeLimitSec);
   }
   els.timerTrack.setAttribute("aria-valuemax", String(timeLimitSec));
+  refreshTimeControls();
+  if (syncUrl) {
+    writeSettingsToUrl();
+  }
+}
+
+function refreshTimeControls() {
+  for (const toggle of els.timerToggles) {
+    toggle.checked = timerEnabled;
+  }
+  for (const input of els.timeInputs) {
+    input.disabled = !timerEnabled;
+  }
   for (const btn of els.timeDecBtns) {
-    btn.disabled = timeLimitSec <= MIN_TIME_SEC;
+    btn.disabled = !timerEnabled || timeLimitSec <= MIN_TIME_SEC;
   }
   for (const btn of els.timeIncBtns) {
-    btn.disabled = timeLimitSec >= MAX_TIME_SEC;
+    btn.disabled = !timerEnabled || timeLimitSec >= MAX_TIME_SEC;
   }
+  els.timerTrack.dataset.disabled = timerEnabled ? "false" : "true";
+}
+
+function setTimerEnabled(enabled, { syncUrl = true } = {}) {
+  timerEnabled = Boolean(enabled);
+  refreshTimeControls();
   if (syncUrl) {
-    writeTimeToUrl(timeLimitSec);
+    writeSettingsToUrl();
+  }
+  if (current && !locked) {
+    startRoundTimer();
   }
 }
 
@@ -248,6 +283,10 @@ function startRoundTimer() {
   stopTimer();
   roundLimitMs = timeLimitSec * 1000;
   els.timerBar.style.transform = "scaleX(1)";
+  if (!timerEnabled) {
+    els.timerTrack.dataset.state = "";
+    return;
+  }
   els.timerTrack.dataset.state = "running";
   roundStartedAt = performance.now();
   rafId = requestAnimationFrame(tickTimer);
@@ -323,11 +362,12 @@ function handleTimeout() {
 }
 
 function handleAnswer(answer) {
-  if (locked || !current || roundStartedAt === null) {
+  if (locked || !current) {
     return;
   }
 
-  const elapsed = performance.now() - roundStartedAt;
+  const elapsed =
+    roundStartedAt === null ? 0 : performance.now() - roundStartedAt;
   const expected = answerFor(current);
   const correct = answer === expected;
   const inTime = elapsed <= roundLimitMs;
@@ -382,6 +422,11 @@ function startGame() {
 }
 
 function bindTimeControls() {
+  for (const toggle of els.timerToggles) {
+    toggle.addEventListener("change", () => {
+      setTimerEnabled(toggle.checked);
+    });
+  }
   for (const input of els.timeInputs) {
     input.addEventListener("input", () => {
       setTimeLimit(input.value);
@@ -399,6 +444,7 @@ function bindTimeControls() {
   }
 }
 
+timerEnabled = readTimerEnabledFromUrl();
 setTimeLimit(readTimeFromUrl(), { syncUrl: true });
 bindTimeControls();
 buildAnswerPad();

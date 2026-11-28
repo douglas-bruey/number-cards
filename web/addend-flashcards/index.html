@@ -42,9 +42,23 @@
             A wrong or slow answer puts that round back in the deck to try
             again.
           </li>
+          <li>
+            Turn the timer off to practice without pressure. You can switch it
+            on or off before or during the game; with it off, any correct
+            answer counts.
+          </li>
           <li>Clear every round to win.</li>
         </ul>
         <div class="time-control" data-time-control>
+          <label class="timer-toggle">
+            <input
+              type="checkbox"
+              class="timer-toggle__input"
+              data-timer-toggle
+              checked
+            />
+            <span>Use timer</span>
+          </label>
           <label class="time-control__label" for="time-limit">
             Time per round
           </label>
@@ -62,7 +76,7 @@
               class="time-control__input"
               type="range"
               min="1"
-              max="9"
+              max="12"
               step="1"
               value="3"
               aria-valuetext="3 seconds"
@@ -114,6 +128,15 @@
             <strong id="remaining-count">60</strong>
           </p>
           <div class="time-control time-control--compact" data-time-control>
+            <label class="timer-toggle">
+              <input
+                type="checkbox"
+                class="timer-toggle__input"
+                data-timer-toggle
+                checked
+              />
+              <span>Use timer</span>
+            </label>
             <label class="time-control__label" for="time-limit-play">
               Time per round
             </label>
@@ -131,7 +154,7 @@
                 class="time-control__input"
                 type="range"
                 min="1"
-                max="9"
+                max="12"
                 step="1"
                 value="3"
                 aria-valuetext="3 seconds"
