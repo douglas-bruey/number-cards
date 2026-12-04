@@ -143,6 +143,7 @@ export function renderDots(dots, options = {}) {
     circle.setAttribute("cy", String(y));
     circle.setAttribute("r", String(CARD.circleRadius));
 
+    circle.setAttribute("data-letter", letter);
     if (Object.prototype.hasOwnProperty.call(dots, letter)) {
       circle.setAttribute("class", "card-dot card-dot--filled");
       circle.setAttribute("fill", dots[letter]);

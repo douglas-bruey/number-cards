@@ -34,11 +34,17 @@ export function pairFormsTarget(a, b, target) {
 
 /**
  * First concrete stack of two palette cards worth `valueA` and `valueB` that
- * covers `target` without overlap. Dots keep each card's own colour.
+ * covers `target` without overlap. Dots keep each card's own colour, and the
+ * letter sets for each addend are returned so equal-value stacks can still be
+ * told apart for feedback.
  * @param {number} valueA
  * @param {number} valueB
  * @param {string} target
- * @returns {Record<string, string> | null}
+ * @returns {{
+ *   dots: Record<string, string>,
+ *   lettersA: string[],
+ *   lettersB: string[],
+ * } | null}
  */
 export function findStackDots(valueA, valueB, target) {
   const goal = cardDots(target);
@@ -49,12 +55,15 @@ export function findStackDots(valueA, valueB, target) {
     for (const b of cardsB) {
       for (let ta = 0; ta < 4; ta += 1) {
         for (let tb = 0; tb < 4; tb += 1) {
-          const merged = tryMergeDots(
-            rotateDots(cardDots(a), ta),
-            rotateDots(cardDots(b), tb),
-          );
+          const dotsA = rotateDots(cardDots(a), ta);
+          const dotsB = rotateDots(cardDots(b), tb);
+          const merged = tryMergeDots(dotsA, dotsB);
           if (merged && samePattern(merged, goal)) {
-            return merged;
+            return {
+              dots: merged,
+              lettersA: Object.keys(dotsA),
+              lettersB: Object.keys(dotsB),
+            };
           }
         }
       }
