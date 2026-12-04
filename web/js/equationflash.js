@@ -1,5 +1,5 @@
 import { cardValue, renderDots } from "./cards.js";
-import { findStackDots, partitionRows } from "./partitions.js";
+import { STACKS } from "./addendstacks.js";
 
 const DEFAULT_TIME_SEC = 3;
 const MIN_TIME_SEC = 1;
@@ -9,19 +9,17 @@ const TIMER_PARAM = "timer";
 const SLOTS = ["a", "b", "sum"];
 
 /**
- * Target groups. 8.1 is listed before 8.2 so only 4+4 shows the 8.2 pattern.
- * @type {string[][]}
+ * @typedef {{ id: string, stack: import("./addendstacks.js").Stack, missing: "a" | "b" | "sum" }} Round
  */
-const TARGET_GROUPS = [
-  ["2.2"],
-  ["3.2"],
-  ["4.2"],
-  ["5.1"],
-  ["6.1"],
-  ["7.1"],
-  ["8.1", "8.2"],
-  ["9.1"],
-];
+
+/** @type {Round[]} */
+const ALL_ROUNDS = STACKS.flatMap((stack) =>
+  SLOTS.map((missing) => ({
+    id: `${stack.key}:${missing}`,
+    stack,
+    missing,
+  })),
+);
 
 const els = {
   cardMount: document.getElementById("card-mount"),
@@ -43,35 +41,6 @@ const els = {
   timeIncBtns: [...document.querySelectorAll("[data-time-inc]")],
   timerToggles: [...document.querySelectorAll("[data-timer-toggle]")],
 };
-
-/**
- * @typedef {{
- *   key: string,
- *   values: [number, number],
- *   target: string,
- *   dots: Record<string, string>,
- * }} Stack
- * @typedef {{ id: string, stack: Stack, missing: "a" | "b" | "sum" }} Round
- */
-
-/** @type {Stack[]} */
-const STACKS = TARGET_GROUPS.flatMap((group) =>
-  partitionRows(group).map((row) => ({
-    key: `${row.values[0]}+${row.values[1]}`,
-    values: row.values,
-    target: row.target,
-    dots: findStackDots(row.values[0], row.values[1], row.target) ?? {},
-  })),
-);
-
-/** @type {Round[]} */
-const ALL_ROUNDS = STACKS.flatMap((stack) =>
-  SLOTS.map((missing) => ({
-    id: `${stack.key}:${missing}`,
-    stack,
-    missing,
-  })),
-);
 
 /** @type {Map<string, number>} */
 let clearedByStack = new Map();
