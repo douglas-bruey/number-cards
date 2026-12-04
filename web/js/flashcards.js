@@ -4,7 +4,7 @@ import {
   renderCard,
 } from "./cards.js";
 
-const DEFAULT_TIME_SEC = 3;
+const DEFAULT_TIME_SEC = 9;
 const MIN_TIME_SEC = 1;
 const MAX_TIME_SEC = 12;
 const WINS_TO_ELIMINATE = 3;

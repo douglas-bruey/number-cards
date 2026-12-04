@@ -1,7 +1,7 @@
 import { cardValue, renderDots } from "./cards.js";
 import { STACKS } from "./addendstacks.js";
 
-const DEFAULT_TIME_SEC = 3;
+const DEFAULT_TIME_SEC = 9;
 const MIN_TIME_SEC = 1;
 const MAX_TIME_SEC = 12;
 const TIME_PARAM = "time";
