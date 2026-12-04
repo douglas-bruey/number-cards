@@ -23,15 +23,22 @@ export const TARGET_GROUPS = [
  *   values: [number, number],
  *   target: string,
  *   dots: Record<string, string>,
+ *   lettersA: string[],
+ *   lettersB: string[],
  * }} Stack
  */
 
 /** @type {Stack[]} */
 export const STACKS = TARGET_GROUPS.flatMap((group) =>
-  partitionRows(group).map((row) => ({
-    key: `${row.values[0]}+${row.values[1]}`,
-    values: row.values,
-    target: row.target,
-    dots: findStackDots(row.values[0], row.values[1], row.target) ?? {},
-  })),
+  partitionRows(group).map((row) => {
+    const parts = findStackDots(row.values[0], row.values[1], row.target);
+    return {
+      key: `${row.values[0]}+${row.values[1]}`,
+      values: row.values,
+      target: row.target,
+      dots: parts?.dots ?? {},
+      lettersA: parts?.lettersA ?? [],
+      lettersB: parts?.lettersB ?? [],
+    };
+  }),
 );

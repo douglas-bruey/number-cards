@@ -5,7 +5,7 @@
  * - both: name both addends (with per-addend feedback)
  */
 
-import { cardValue, NUMBER_COLORS, renderDots } from "./cards.js";
+import { cardValue, renderDots } from "./cards.js";
 import { STACKS } from "./addendstacks.js";
 
 const DEFAULT_TIME_SEC = 3;
@@ -248,17 +248,25 @@ export function bootStackFlash(mode) {
     }
   }
 
-  function bumpAddendDots(value) {
-    const color = NUMBER_COLORS[value];
-    if (!color) {
+  /** @param {0 | 1} addendIndex */
+  function bumpAddendDots(addendIndex) {
+    if (!current) {
       return;
     }
-    const dots = els.cardMount.querySelectorAll(".card-dot--filled");
-    for (const dot of dots) {
-      if (dot.getAttribute("fill") !== color) {
+    const letters =
+      addendIndex === 0 ? current.lettersA : current.lettersB;
+    for (const letter of letters) {
+      const dot = els.cardMount.querySelector(
+        `.card-dot--filled[data-letter="${letter}"]`,
+      );
+      if (!dot) {
         continue;
       }
+      const cx = dot.getAttribute("cx");
+      const cy = dot.getAttribute("cy");
       dot.classList.remove("is-bump");
+      dot.style.transformBox = "view-box";
+      dot.style.transformOrigin = `${cx}px ${cy}px`;
       void dot.getBoundingClientRect();
       dot.classList.add("is-bump");
     }
@@ -389,8 +397,15 @@ export function bootStackFlash(mode) {
 
     if (mode === "inside") {
       if (answer === a || answer === b) {
-        bumpAddendDots(answer);
-        finishHit(answer === a && answer === b ? "Correct" : `Yes — ${answer}`);
+        /** @type {0 | 1} */
+        let addendIndex;
+        if (a === b) {
+          addendIndex = Math.random() < 0.5 ? 0 : 1;
+        } else {
+          addendIndex = answer === a ? 0 : 1;
+        }
+        bumpAddendDots(addendIndex);
+        finishHit(a === b ? "Correct" : `Yes — ${answer}`);
       } else {
         finishMiss(`Look for ${a} or ${b} — it comes back later`);
       }
@@ -399,14 +414,22 @@ export function bootStackFlash(mode) {
 
     // both
     const openIndices = [0, 1].filter((index) => !foundIndices.includes(index));
-    const matchIndex = openIndices.find((index) => current.values[index] === answer);
-    if (matchIndex === undefined) {
+    const matchingIndices = openIndices.filter(
+      (index) => current.values[index] === answer,
+    );
+    if (matchingIndices.length === 0) {
       finishMiss(`Need ${a} and ${b} — it comes back later`);
       return;
     }
+    // Equal addends: randomly choose which open card to bump first; the
+    // second hit gets the remaining one.
+    const matchIndex =
+      matchingIndices[
+        Math.floor(Math.random() * matchingIndices.length)
+      ];
 
     foundIndices = [...foundIndices, matchIndex];
-    bumpAddendDots(answer);
+    bumpAddendDots(/** @type {0 | 1} */ (matchIndex));
     markAnswerFound(answer);
     renderFoundChips();
 
@@ -469,6 +492,7 @@ export function bootStackFlash(mode) {
   showScreen("start");
   els.startBtn.addEventListener("click", startGame);
   els.againBtn.addEventListener("click", startGame);
+
 
   document.addEventListener("keydown", (event) => {
     if (els.playScreen.hidden || locked) {
