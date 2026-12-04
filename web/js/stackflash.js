@@ -414,11 +414,19 @@ export function bootStackFlash(mode) {
 
     // both
     const openIndices = [0, 1].filter((index) => !foundIndices.includes(index));
-    const matchIndex = openIndices.find((index) => current.values[index] === answer);
-    if (matchIndex === undefined) {
+    const matchingIndices = openIndices.filter(
+      (index) => current.values[index] === answer,
+    );
+    if (matchingIndices.length === 0) {
       finishMiss(`Need ${a} and ${b} — it comes back later`);
       return;
     }
+    // Equal addends: randomly choose which open card to bump first; the
+    // second hit gets the remaining one.
+    const matchIndex =
+      matchingIndices[
+        Math.floor(Math.random() * matchingIndices.length)
+      ];
 
     foundIndices = [...foundIndices, matchIndex];
     bumpAddendDots(/** @type {0 | 1} */ (matchIndex));
