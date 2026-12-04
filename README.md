@@ -24,7 +24,7 @@ A static site under `web/` hosts browser games that use the same deck.
 - Free Build: `web/free-build/` — like Assemble targets, but build with any number of cards (no two-card limit); then enter the equation; overlapping dots bounce back.
 - Totals: `web/totals/` — each unique addend stack once; name the total number of dots (same timer controls as Equation Flashcards).
 - Inside Number: `web/inside-number/` — each unique addend stack once; name either addend.
-- Addends (flashcards): `web/addends-flashcards/` — each unique addend stack once; name both addends; matching dots bump on each hit.
+- Both Addends: `web/both-addends/` — each unique addend stack once; name both addends; matching dots bump on each hit.
 - Equation Flashcards: `web/equation-flashcards/` — each unique addend stack (e.g. 5+2 on the 7 card) appears three times with one equation value missing (first addend, second addend, or total); answer 0–9 within the timer (default 3s, 1–12s via the control or `?time=5`; the timer can be turned off, or `?timer=off`); wrong or slow rounds return to the deck.
 
 GitHub Pages deploys from `web/` on every push to `main` (see `.github/workflows/pages.yml`).
