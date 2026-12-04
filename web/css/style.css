@@ -490,6 +490,59 @@ a {
   color: #c92a2a;
 }
 
+.found-mount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+}
+
+.found-mount[hidden] {
+  display: none;
+}
+
+.found-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 0.35rem;
+  border: 1.5px solid rgba(26, 42, 50, 0.28);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.found-chip[data-state="hit"] {
+  border-color: rgba(47, 158, 68, 0.75);
+  background: rgba(47, 158, 68, 0.12);
+  color: #2b8a3e;
+}
+
+.found-chip__op {
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.answer-btn[data-state="found"] {
+  border-color: rgba(47, 158, 68, 0.55);
+  background: rgba(47, 158, 68, 0.12);
+  color: #2b8a3e;
+}
+
+.card-dot--filled.is-bump {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dot-bump 520ms var(--ease-out);
+}
+
 .timer-track {
   width: min(320px, 78vw);
   height: 0.55rem;
@@ -1220,6 +1273,22 @@ a {
   }
   75% {
     transform: translateX(8px);
+  }
+}
+
+@keyframes dot-bump {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  28% {
+    transform: scale(1.38) translateY(-3px);
+  }
+  52% {
+    transform: scale(0.92) translateY(1px);
+  }
+  74% {
+    transform: scale(1.14) translateY(-1px);
   }
 }
 
